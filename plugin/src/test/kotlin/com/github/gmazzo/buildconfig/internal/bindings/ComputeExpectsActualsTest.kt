@@ -616,42 +616,47 @@ internal class ComputeExpectsActualsTest {
             val actual by lazy { input.computeExpectsActuals(); input }
 
             fun BuildConfigClassSpec.classCases(actual: Lazy<BuildConfigClassSpec?>): List<DynamicTest> =
-                listOf(dynamicTest("class name match") {
-                    val expectedNames = fullClassName
-                    val actualNames = actual.value?.fullClassName
+                buildList {
+                    addAll(listOf(dynamicTest("class name match") {
+                        val expectedNames = this@classCases.fullClassName
+                        val actualNames = actual.value?.fullClassName
 
-                    assertEquals(expectedNames, actualNames)
-                }) +
-                    buildConfigFields.map { field ->
+                        assertEquals(expectedNames, actualNames)
+                    }))
+                    this@classCases.buildConfigFields.mapTo(this) { field ->
                         dynamicTest("field: ${field.name}") {
                             val actualField = actual.value?.buildConfigFields?.findByName(field.name)
 
                             assertEquals(field.asMap(), actualField?.asMap())
                         }
 
-                    } + dynamicTest("field names match") {
-                    val expectedNames = buildConfigFields.names
-                    val actualNames = actual.value?.buildConfigFields?.names
+                    }
+                    add(dynamicTest("field names match") {
+                        val expectedNames = this@classCases.buildConfigFields.names
+                        val actualNames = actual.value?.buildConfigFields?.names
 
-                    assertEquals(expectedNames, actualNames)
+                        assertEquals(expectedNames, actualNames)
+                    })
                 }
 
             fun BuildConfigSourceSetInternal.sourceSetCases(): List<DynamicNode> {
                 val actualSourceSet = lazy { actual.sourceSets.findByName(this@sourceSetCases.name) }
 
-                return classCases(actualSourceSet) +
-                    extraSpecs.map {
+                return buildList {
+                    addAll(this@sourceSetCases.classCases(actualSourceSet))
+                    this@sourceSetCases.extraSpecs.mapTo(this) {
                         dynamicContainer(
                             "class: ${it.name}",
                             it.classCases(lazy { actualSourceSet.value?.extraSpecs?.findByName(it.name) })
                         )
-                    } +
-                    dynamicTest("extra names match") {
-                        val expectedNames = extraSpecs.names
-                        val actualNames = actualSourceSet.value.extraSpecs.names
+                    }
+                    add(dynamicTest("extra names match") {
+                        val expectedNames = this@sourceSetCases.extraSpecs.names
+                        val actualNames = actualSourceSet.value?.extraSpecs?.names
 
                         assertEquals(expectedNames, actualNames)
-                    }
+                    })
+                }
             }
 
 
@@ -661,14 +666,16 @@ internal class ComputeExpectsActualsTest {
                 .filter { (_, it) -> it.isNotEmpty() }
                 .map { dynamicContainer("sourceSet: ${it.first}", it.second) }
 
-            return expects.sourceSetCases() +
-                otherSourceSetsMatch +
-                dynamicTest("source set names match") {
+            return buildList {
+                addAll(expects.sourceSetCases())
+                addAll(otherSourceSetsMatch)
+                add(dynamicTest("source set names match") {
                     val expectedNames = expects.sourceNamesWithContent
                     val actualNames = actual.sourceNamesWithContent
 
                     assertEquals(expectedNames, actualNames)
-                }
+                })
+            }
         }
 
         private val BuildConfigExtensionInternal.sourceNamesWithContent
@@ -679,7 +686,7 @@ internal class ComputeExpectsActualsTest {
 
     }
 
-    @Suppress("unused", "UnusedVariable")
+    @Suppress("unused", "UnusedVariable", "DEPRECATION")
     private fun layout(kmpAndroidLegacy: Boolean = false, block: BuildConfigExtensionInternal.() -> Unit = {}) =
         create {
             val main by sourceSets.getting
