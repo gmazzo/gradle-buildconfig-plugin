@@ -26,7 +26,7 @@ kotlin {
     abiValidation()
     compilerOptions {
         // https://docs.gradle.org/current/userguide/compatibility.html#kotlin
-        apiVersion = KotlinVersion.KOTLIN_2_0
+        apiVersion = KotlinVersion.KOTLIN_2_2
         languageVersion = apiVersion
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
     }
