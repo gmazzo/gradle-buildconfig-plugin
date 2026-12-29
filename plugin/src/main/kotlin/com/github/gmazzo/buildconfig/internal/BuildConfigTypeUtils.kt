@@ -163,7 +163,26 @@ internal val Any?.elements: List<Any?>
         else -> listOf(this)
     }
 
-internal fun Any?.asVarArg(): Array<*> = when (this) {
+internal fun Any?.asVarArg(): Array<*> {
+    val args = rawArguments()
+    if (args.none { it is Char }) return args
+
+    return Array(args.size) { index ->
+        when (val arg = args[index]) {
+            '\'' -> "\\'"
+            '\\' -> "\\\\"
+            '\n' -> "\\n"
+            '\r' -> "\\r"
+            '\t' -> "\\t"
+            '\b' -> "\\b"
+            else -> if (arg is Char && (arg.isISOControl() || arg.isSurrogate())) {
+                "\\u" + arg.code.toString(16).padStart(4, '0')
+            } else arg
+        }
+    }
+}
+
+private fun Any?.rawArguments(): Array<*> = when (this) {
     null -> emptyArray<Any>()
     is Array<*> -> this
     is ByteArray -> toTypedArray()

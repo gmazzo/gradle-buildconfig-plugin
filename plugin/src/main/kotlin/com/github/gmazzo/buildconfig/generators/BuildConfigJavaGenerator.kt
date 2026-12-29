@@ -176,15 +176,15 @@ public open class BuildConfigJavaGenerator(
 
         fun pairFormat(firstType: TypeName?, secondType: TypeName?) =
             "new kotlin.Pair<>(" +
-                (firstType ?: elements[0]?.let { TypeName.get(it::class.java) }).format() + ", " +
-                (secondType ?: elements[1]?.let { TypeName.get(it::class.java) }).format() +
+                elements[0]?.let { firstType ?: TypeName.get(it::class.java) }.format() + ", " +
+                elements[1]?.let { secondType ?: TypeName.get(it::class.java) }.format() +
                 ")" to 2
 
         fun tripleFormat(firstType: TypeName?, secondType: TypeName?, thirdType: TypeName?) =
             "new kotlin.Triple<>(" +
-                (firstType ?: elements[0]?.let { TypeName.get(it::class.java) }).format() + ", " +
-                (secondType ?: elements[1]?.let { TypeName.get(it::class.java) }).format() + ", " +
-                (thirdType ?: elements[2]?.let { TypeName.get(it::class.java) }).format() +
+                elements[0]?.let { firstType ?: TypeName.get(it::class.java) }.format() + ", " +
+                elements[1]?.let { secondType ?: TypeName.get(it::class.java) }.format() + ", " +
+                elements[2]?.let { thirdType ?: TypeName.get(it::class.java) }.format() +
                 ")" to 3
 
         return when (this) {
