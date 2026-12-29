@@ -186,15 +186,15 @@ public open class BuildConfigKotlinGenerator(
 
         fun pairFormat(firstType: TypeName?, secondType: TypeName?) =
             "kotlin.Pair(" +
-                (firstType ?: elements[0]?.let { it::class.asTypeName() }).format() + ", " +
-                (secondType ?: elements[1]?.let { it::class.asTypeName() }).format() +
+                elements[0]?.let { firstType ?: it::class.asTypeName() }.format() + ", " +
+                elements[1]?.let { secondType ?: it::class.asTypeName() }.format() +
                 ")" to 2
 
         fun tripleFormat(firstType: TypeName?, secondType: TypeName?, thirdType: TypeName?) =
             "kotlin.Triple(" +
-                (firstType ?: elements[0]?.let { it::class.asTypeName() }).format() + ", " +
-                (secondType ?: elements[1]?.let { it::class.asTypeName() }).format() + ", " +
-                (thirdType ?: elements[2]?.let { it::class.asTypeName() }).format() +
+                elements[0]?.let { firstType ?: it::class.asTypeName() }.format() + ", " +
+                elements[1]?.let { secondType ?: it::class.asTypeName() }.format() + ", " +
+                elements[2]?.let { thirdType ?: it::class.asTypeName() }.format() +
                 ")" to 3
 
         return when (val nonNullable = copy(nullable = false)) {
